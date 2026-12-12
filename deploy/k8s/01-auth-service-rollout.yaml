@@ -16,9 +16,11 @@ spec:
       labels:
         app: auth-service
     spec:
+      imagePullSecrets:
+        - name: ghcr-secret
       containers:
         - name: auth-service
-          image: localhost:5000/gametool/auth-service:v1.0.0
+          image: ghcr.io/fronttechleo/trpc-deploy-experiment/auth-service:v1.0.0
           imagePullPolicy: Always
           ports:
             - name: trpc
@@ -31,11 +33,14 @@ spec:
                 fieldRef:
                   fieldPath: status.podIP
             - name: POLARIS_ADDR
-              value: "192.168.137.240:8091"
+              value: "polaris.infra.svc.cluster.local:8091"
             - name: MYSQL_DSN
-              value: "root:root@tcp(192.168.137.240:3306)/gametool?parseTime=true&charset=utf8mb4"
+              valueFrom:
+                secretKeyRef:
+                  name: gametool-secrets
+                  key: mysql-dsn
             - name: REDIS_ADDR
-              value: "192.168.137.240:6379"
+              value: "redis.infra.svc.cluster.local:6379"
           resources:
             requests:
               cpu: 50m
