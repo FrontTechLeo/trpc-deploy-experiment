@@ -289,8 +289,8 @@ spec:
             - name: mgmt
               containerPort: 15672
           readinessProbe:
-            exec:
-              command: ["rabbitmq-diagnostics", "-q", "ping"]
+            tcpSocket:
+              port: 5672
             initialDelaySeconds: 15
             periodSeconds: 10
           resources:
