@@ -75,6 +75,54 @@ spec:
       port: 8093
       targetPort: 8093
 ---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: polaris-console
+  namespace: infra
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: polaris-console
+  template:
+    metadata:
+      labels:
+        app: polaris-console
+    spec:
+      nodeSelector:
+        kubernetes.io/hostname: work-server-1
+      containers:
+        - name: polaris-console
+          image: polarismesh/polaris-console:latest
+          command:
+            - "/bin/sh"
+            - "-c"
+            - "sed -i 's|127.0.0.1:8090|polaris.infra.svc.cluster.local:8090|g; s|127.0.0.1:9090|prometheus.monitoring.svc.cluster.local:9090|g' polaris-console.yaml && exec ./polaris-console"
+          ports:
+            - name: web
+              containerPort: 8080
+          resources:
+            requests:
+              cpu: 20m
+              memory: 64Mi
+            limits:
+              cpu: 200m
+              memory: 192Mi
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: polaris-console
+  namespace: infra
+spec:
+  selector:
+    app: polaris-console
+  ports:
+    - name: web
+      port: 8080
+      targetPort: 8080
+---
 apiVersion: v1
 kind: PersistentVolumeClaim
 metadata:
