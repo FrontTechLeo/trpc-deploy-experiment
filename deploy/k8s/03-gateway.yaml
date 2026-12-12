@@ -15,16 +15,18 @@ spec:
       labels:
         app: trpc-gateway
     spec:
+      imagePullSecrets:
+        - name: ghcr-secret
       containers:
         - name: gateway
-          image: localhost:5000/gametool/gateway:v1.0.0
+          image: ghcr.io/fronttechleo/trpc-deploy-experiment/gateway:v1.0.0
           imagePullPolicy: Always
           ports:
             - name: http
               containerPort: 8080
           env:
             - name: POLARIS_ADDR
-              value: "192.168.137.240:8091"
+              value: "polaris.infra.svc.cluster.local:8091"
           resources:
             requests:
               cpu: 50m

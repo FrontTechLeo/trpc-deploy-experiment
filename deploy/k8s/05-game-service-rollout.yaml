@@ -16,9 +16,11 @@ spec:
       labels:
         app: game-service
     spec:
+      imagePullSecrets:
+        - name: ghcr-secret
       containers:
         - name: game-service
-          image: localhost:5000/gametool/game-service:v1.0.0
+          image: ghcr.io/fronttechleo/trpc-deploy-experiment/game-service:v1.0.0
           imagePullPolicy: Always
           ports:
             - name: trpc
@@ -31,15 +33,21 @@ spec:
                 fieldRef:
                   fieldPath: status.podIP
             - name: POLARIS_ADDR
-              value: "192.168.137.240:8091"
+              value: "polaris.infra.svc.cluster.local:8091"
             - name: MYSQL_DSN
-              value: "root:root@tcp(192.168.137.240:3306)/gametool?parseTime=true&charset=utf8mb4"
+              valueFrom:
+                secretKeyRef:
+                  name: gametool-secrets
+                  key: mysql-dsn
             - name: REDIS_ADDR
-              value: "192.168.137.240:6379"
+              value: "redis.infra.svc.cluster.local:6379"
             - name: RABBITMQ_URL
-              value: "amqp://guest:guest@192.168.137.240:5672/"
+              valueFrom:
+                secretKeyRef:
+                  name: gametool-secrets
+                  key: rabbitmq-url
             - name: CLICKHOUSE_URL
-              value: "http://192.168.137.240:8123"
+              value: "http://clickhouse.infra.svc.cluster.local:8123"
           resources:
             requests:
               cpu: 50m
